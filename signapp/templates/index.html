@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>D4Sign - Painel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>D4Sign - Painel de Operações</h1>
+
+    <!-- Upload de Documento -->
+    <section>
+        <h2>📤 Upload de Documento (PDF)</h2>
+        <form action="/upload" method="post" enctype="multipart/form-data">
+            <input type="file" name="file" accept="application/pdf" required>
+            <button type="submit">Enviar Documento</button>
+        </form>
+    </section>
+
+    <!-- Listar Documentos -->
+    <section>
+        <h2>📑 Listar Documentos</h2>
+        <form action="/documentos" method="get">
+            <button type="submit">Mostrar Documentos</button>
+        </form>
+    </section>
+
+    <!-- Cadastrar Signatário -->
+    <section>
+        <h2>✍️ Cadastrar Signatário</h2>
+        <form action="/cadastrar_signatario" method="post">
+            <label>UUID Documento:</label>
+            <input type="text" name="uuid_doc" required>
+
+            <label>Email do Signatário:</label>
+            <input type="email" name="email_signatario" required>
+
+            <label>Ação (act):</label>
+            <select name="act" required>
+                <option value="1">Sim</option>
+                <option value="0">Não</option>
+            </select>
+
+            <label>Origem:</label>
+            <select name="foreign" required>
+                <option value="0">Brasileiro</option>
+                <option value="1">Estrangeiro</option>
+            </select>
+
+            <label>Certificado ICP-BR:</label>
+            <select name="certificadoicpbr" required>
+                <option value="0">Sim</option>
+                <option value="1">Não</option>
+            </select>
+
+            <button type="submit">Cadastrar</button>
+        </form>
+    </section>
+
+    <!-- Enviar Documento para Signatário -->
+    <section>
+        <h2>📨 Enviar Documento para Signatário</h2>
+        <form action="/enviar" method="post">
+            <label>UUID Documento:</label>
+            <input type="text" name="uuid_doc" required>
+
+            <label>Email do Signatário:</label>
+            <input type="email" name="email_signatario" required>
+
+            <label>Mensagem:</label>
+            <textarea name="mensagem">Segue documento para contrato do serviço.</textarea>
+
+            <button type="submit">Enviar</button>
+        </form>
+    </section>
+
+    <!-- Consultar Status -->
+    <section>
+        <h2>🔍 Consultar Status</h2>
+        <form id="status-form">
+            <label>UUID Documento:</label>
+            <input type="text" id="uuid_status" required>
+
+            <label>Email do Signatário:</label>
+            <input type="email" id="email_status" required>
+
+            <button type="button" onclick="consultarStatus()">Consultar</button>
+        </form>
+        <div id="status-result"></div>
+    </section>
+
+    <!-- Download Documento Assinado -->
+    <section>
+        <h2>⬇️ Download Documento Assinado</h2>
+        <form id="download-form">
+            <label>UUID Documento:</label>
+            <input type="text" id="uuid_download" required>
+
+            <label>Email do Signatário:</label>
+            <input type="email" id="email_download" required>
+
+            <button type="button" onclick="baixarDocumento()">Baixar</button>
+        </form>
+    </section>
+
+    <script>
+        function consultarStatus() {
+            const uuid = document.getElementById("uuid_status").value;
+            const email = document.getElementById("email_status").value;
+            fetch(`/status/${uuid}/${email}`)
+                .then(res => res.text())
+                .then(data => {
+                    document.getElementById("status-result").innerHTML = data;
+                })
+                .catch(err => alert("Erro ao consultar status: " + err));
+        }
+
+        function baixarDocumento() {
+            const uuid = document.getElementById("uuid_download").value;
+            const email = document.getElementById("email_download").value;
+            window.location.href = `/documentos/${uuid}/download/${email}`;
+        }
+    </script>
+</body>
+</html>
